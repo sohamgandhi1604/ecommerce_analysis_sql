@@ -1,0 +1,475 @@
+-- ============================================================
+--  E-COMMERCE SALES & CUSTOMER BEHAVIOR ANALYSIS - SQL PROJECT
+--  Author: Soham Gandhi
+--  Description: Analysis of sales performance, customer behavior,
+--               product returns and revenue trends for a fictional
+--               e-commerce platform.
+-- ============================================================
+
+
+-- ============================================================
+--  SECTION 1: DROP TABLES IF THEY EXIST (safe re-run)
+-- ============================================================
+
+DROP TABLE IF EXISTS returns CASCADE;
+DROP TABLE IF EXISTS order_items CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS customers CASCADE;
+
+-- ============================================================
+--  SECTION 2: CREATE TABLES
+-- ============================================================
+
+CREATE TABLE customers (
+    customer_id   INT PRIMARY KEY,
+    name          VARCHAR(100),
+    email         VARCHAR(100),
+    city          VARCHAR(50),
+    signup_date   DATE
+);
+
+CREATE TABLE products (
+    product_id    INT PRIMARY KEY,
+    product_name  VARCHAR(100),
+    category      VARCHAR(50),
+    price         DECIMAL(10,2),
+    stock_qty     INT
+);
+
+CREATE TABLE orders (
+    order_id      INT PRIMARY KEY,
+    customer_id   INT REFERENCES customers(customer_id),
+    order_date    TIMESTAMP,
+    status        VARCHAR(20),    -- 'Delivered', 'Cancelled', 'Pending'
+    city          VARCHAR(50)
+);
+
+CREATE TABLE order_items (
+    item_id       INT PRIMARY KEY,
+    order_id      INT REFERENCES orders(order_id),
+    product_id    INT REFERENCES products(product_id),
+    quantity      INT,
+    unit_price    DECIMAL(10,2)
+);
+
+CREATE TABLE returns (
+    return_id     INT PRIMARY KEY,
+    order_id      INT REFERENCES orders(order_id),
+    product_id    INT REFERENCES products(product_id),
+    return_date   DATE,
+    reason        VARCHAR(100)
+);
+
+
+-- ============================================================
+--  SECTION 3: INSERT SAMPLE DATA
+-- ============================================================
+
+-- Customers (25 records)
+INSERT INTO customers VALUES
+(1,  'Aarav Mehta',     'aarav@email.com',     'Mumbai',    '2022-01-10'),
+(2,  'Sneha Patil',     'sneha@email.com',     'Pune',      '2022-02-15'),
+(3,  'Ravi Kumar',      'ravi@email.com',      'Delhi',     '2022-03-20'),
+(4,  'Priya Sharma',    'priya@email.com',     'Bangalore', '2022-04-05'),
+(5,  'Karan Singh',     'karan@email.com',     'Mumbai',    '2022-05-12'),
+(6,  'Anita Desai',     'anita@email.com',     'Hyderabad', '2022-06-18'),
+(7,  'Rohit Verma',     'rohit@email.com',     'Chennai',   '2022-07-22'),
+(8,  'Deepika Nair',    'deepika@email.com',   'Pune',      '2022-08-30'),
+(9,  'Amit Joshi',      'amit@email.com',      'Delhi',     '2022-09-14'),
+(10, 'Kavya Reddy',     'kavya@email.com',     'Bangalore', '2022-10-01'),
+(11, 'Suresh Iyer',     'suresh@email.com',    'Chennai',   '2022-11-05'),
+(12, 'Neha Gupta',      'neha@email.com',      'Mumbai',    '2022-12-20'),
+(13, 'Vikas Tiwari',    'vikas@email.com',     'Delhi',     '2023-01-08'),
+(14, 'Pooja Bhat',      'pooja@email.com',     'Hyderabad', '2023-02-14'),
+(15, 'Manish Rao',      'manish@email.com',    'Mumbai',    '2023-03-25'),
+(16, 'Ritika Jain',     'ritika@email.com',    'Pune',      '2023-04-10'),
+(17, 'Sanjay Dubey',    'sanjay@email.com',    'Bangalore', '2023-05-17'),
+(18, 'Anjali Mishra',   'anjali@email.com',    'Chennai',   '2023-06-22'),
+(19, 'Nikhil Pandey',   'nikhil@email.com',    'Delhi',     '2023-07-30'),
+(20, 'Swati Kulkarni',  'swati@email.com',     'Mumbai',    '2023-08-15'),
+(21, 'Arjun Nair',      'arjun@email.com',     'Bangalore', '2023-09-05'),
+(22, 'Meera Pillai',    'meera@email.com',     'Hyderabad', '2023-10-12'),
+(23, 'Dev Malhotra',    'dev@email.com',       'Delhi',     '2023-11-20'),
+(24, 'Tara Shetty',     'tara@email.com',      'Mumbai',    '2023-12-01'),
+(25, 'Yash Bhatt',      'yash@email.com',      'Pune',      '2024-01-15');
+
+-- Products (20 records)
+INSERT INTO products VALUES
+(101, 'iPhone 15',           'Electronics',  79999.00, 150),
+(102, 'Samsung Galaxy S23',  'Electronics',  54999.00, 200),
+(103, 'Sony Headphones',     'Electronics',   8999.00, 500),
+(104, 'Nike Running Shoes',  'Footwear',      6999.00, 300),
+(105, 'Adidas T-Shirt',      'Clothing',      1499.00, 800),
+(106, 'Levis Jeans',          'Clothing',      2999.00, 600),
+(107, 'Whirlpool Microwave', 'Appliances',    9999.00, 100),
+(108, 'Philips Air Fryer',   'Appliances',    7499.00, 120),
+(109, 'HP Laptop',           'Electronics',  55000.00, 80),
+(110, 'Dell Monitor',        'Electronics',  18999.00, 90),
+(111, 'Woodland Boots',      'Footwear',      4999.00, 250),
+(112, 'Puma Jacket',         'Clothing',      3499.00, 400),
+(113, 'Bosch Mixer',         'Appliances',    5999.00, 150),
+(114, 'Prestige Cooker',     'Appliances',    2499.00, 300),
+(115, 'Canon Camera',        'Electronics',  45000.00, 60),
+(116, 'JBL Speaker',         'Electronics',  12999.00, 180),
+(117, 'Reebok Sneakers',     'Footwear',      5499.00, 220),
+(118, 'H&M Dress',           'Clothing',      1999.00, 500),
+(119, 'LG Washing Machine',  'Appliances',   28999.00, 70),
+(120, 'Bose Earbuds',        'Electronics',  19999.00, 140);
+
+-- Orders (50 records)
+INSERT INTO orders VALUES
+(1001, 1,  '2024-01-05 10:30:00', 'Delivered', 'Mumbai'),
+(1002, 2,  '2024-01-08 14:15:00', 'Delivered', 'Pune'),
+(1003, 3,  '2024-01-12 09:45:00', 'Delivered', 'Delhi'),
+(1004, 4,  '2024-01-15 11:00:00', 'Delivered', 'Bangalore'),
+(1005, 5,  '2024-01-18 16:30:00', 'Cancelled', 'Mumbai'),
+(1006, 6,  '2024-01-22 13:00:00', 'Delivered', 'Hyderabad'),
+(1007, 7,  '2024-01-25 10:00:00', 'Delivered', 'Chennai'),
+(1008, 8,  '2024-01-28 15:45:00', 'Delivered', 'Pune'),
+(1009, 9,  '2024-02-02 12:30:00', 'Delivered', 'Delhi'),
+(1010, 10, '2024-02-05 09:00:00', 'Delivered', 'Bangalore'),
+(1011, 1,  '2024-02-08 14:00:00', 'Delivered', 'Mumbai'),
+(1012, 3,  '2024-02-12 11:30:00', 'Delivered', 'Delhi'),
+(1013, 11, '2024-02-15 10:15:00', 'Delivered', 'Chennai'),
+(1014, 12, '2024-02-18 16:00:00', 'Cancelled', 'Mumbai'),
+(1015, 13, '2024-02-22 13:45:00', 'Delivered', 'Delhi'),
+(1016, 14, '2024-02-25 09:30:00', 'Delivered', 'Hyderabad'),
+(1017, 15, '2024-03-01 11:00:00', 'Delivered', 'Mumbai'),
+(1018, 16, '2024-03-05 14:30:00', 'Delivered', 'Pune'),
+(1019, 5,  '2024-03-08 10:00:00', 'Delivered', 'Mumbai'),
+(1020, 17, '2024-03-12 15:00:00', 'Delivered', 'Bangalore'),
+(1021, 18, '2024-03-15 12:00:00', 'Delivered', 'Chennai'),
+(1022, 2,  '2024-03-18 09:45:00', 'Delivered', 'Pune'),
+(1023, 19, '2024-03-22 13:00:00', 'Pending',   'Delhi'),
+(1024, 20, '2024-03-25 11:30:00', 'Delivered', 'Mumbai'),
+(1025, 1,  '2024-04-02 10:00:00', 'Delivered', 'Mumbai'),
+(1026, 21, '2024-04-05 14:00:00', 'Delivered', 'Bangalore'),
+(1027, 22, '2024-04-08 09:30:00', 'Delivered', 'Hyderabad'),
+(1028, 4,  '2024-04-12 11:00:00', 'Delivered', 'Bangalore'),
+(1029, 23, '2024-04-15 15:30:00', 'Cancelled', 'Delhi'),
+(1030, 8,  '2024-04-18 12:00:00', 'Delivered', 'Pune'),
+(1031, 24, '2024-04-22 10:30:00', 'Delivered', 'Mumbai'),
+(1032, 6,  '2024-04-25 13:45:00', 'Delivered', 'Hyderabad'),
+(1033, 9,  '2024-05-02 09:00:00', 'Delivered', 'Delhi'),
+(1034, 10, '2024-05-05 14:15:00', 'Delivered', 'Bangalore'),
+(1035, 11, '2024-05-08 11:30:00', 'Delivered', 'Chennai'),
+(1036, 3,  '2024-05-12 10:00:00', 'Delivered', 'Delhi'),
+(1037, 15, '2024-05-15 15:00:00', 'Delivered', 'Mumbai'),
+(1038, 25, '2024-05-18 12:30:00', 'Delivered', 'Pune'),
+(1039, 7,  '2024-05-22 09:15:00', 'Delivered', 'Chennai'),
+(1040, 12, '2024-05-25 13:00:00', 'Delivered', 'Mumbai'),
+(1041, 13, '2024-06-02 10:45:00', 'Delivered', 'Delhi'),
+(1042, 16, '2024-06-05 14:30:00', 'Delivered', 'Pune'),
+(1043, 17, '2024-06-08 09:00:00', 'Delivered', 'Bangalore'),
+(1044, 20, '2024-06-12 11:15:00', 'Delivered', 'Mumbai'),
+(1045, 1,  '2024-06-15 15:45:00', 'Delivered', 'Mumbai'),
+(1046, 18, '2024-06-18 12:00:00', 'Delivered', 'Chennai'),
+(1047, 21, '2024-06-22 10:00:00', 'Delivered', 'Bangalore'),
+(1048, 2,  '2024-06-25 13:30:00', 'Delivered', 'Pune'),
+(1049, 14, '2024-06-28 09:45:00', 'Delivered', 'Hyderabad'),
+(1050, 19, '2024-06-30 11:00:00', 'Delivered', 'Delhi');
+
+-- Order Items (70 records)
+INSERT INTO order_items VALUES
+(1, 1001, 101, 1, 79999.00),
+(2, 1001, 103, 1,  8999.00),
+(3, 1002, 104, 2,  6999.00),
+(4, 1002, 105, 3,  1499.00),
+(5, 1003, 109, 1, 55000.00),
+(6, 1003, 110, 1, 18999.00),
+(7, 1004, 102, 1, 54999.00),
+(8, 1004, 116, 1, 12999.00),
+(9, 1005, 105, 2,  1499.00),
+(10,1005, 106, 1,  2999.00),
+(11,1006, 107, 1,  9999.00),
+(12,1006, 113, 1,  5999.00),
+(13,1007, 104, 1,  6999.00),
+(14,1007, 117, 1,  5499.00),
+(15,1008, 108, 1,  7499.00),
+(16,1008, 114, 2,  2499.00),
+(17,1009, 115, 1, 45000.00),
+(18,1009, 103, 1,  8999.00),
+(19,1010, 101, 1, 79999.00),
+(20,1010, 120, 1, 19999.00),
+(21,1011, 102, 1, 54999.00),
+(22,1011, 116, 2, 12999.00),
+(23,1012, 109, 1, 55000.00),
+(24,1012, 112, 2,  3499.00),
+(25,1013, 119, 1, 28999.00),
+(26,1013, 114, 1,  2499.00),
+(27,1014, 105, 5,  1499.00),
+(28,1015, 110, 1, 18999.00),
+(29,1015, 116, 1, 12999.00),
+(30,1016, 108, 1,  7499.00),
+(31,1016, 118, 2,  1999.00),
+(32,1017, 115, 1, 45000.00),
+(33,1017, 120, 1, 19999.00),
+(34,1018, 106, 2,  2999.00),
+(35,1018, 117, 1,  5499.00),
+(36,1019, 101, 1, 79999.00),
+(37,1020, 102, 1, 54999.00),
+(38,1020, 103, 2,  8999.00),
+(39,1021, 111, 1,  4999.00),
+(40,1021, 118, 3,  1999.00),
+(41,1022, 107, 1,  9999.00),
+(42,1022, 113, 1,  5999.00),
+(43,1023, 104, 1,  6999.00),
+(44,1024, 109, 1, 55000.00),
+(45,1024, 112, 1,  3499.00),
+(46,1025, 101, 1, 79999.00),
+(47,1025, 120, 1, 19999.00),
+(48,1026, 115, 1, 45000.00),
+(49,1026, 116, 1, 12999.00),
+(50,1027, 119, 1, 28999.00),
+(51,1028, 102, 1, 54999.00),
+(52,1028, 103, 1,  8999.00),
+(53,1029, 106, 2,  2999.00),
+(54,1030, 108, 1,  7499.00),
+(55,1030, 114, 1,  2499.00),
+(56,1031, 101, 1, 79999.00),
+(57,1031, 116, 1, 12999.00),
+(58,1032, 107, 1,  9999.00),
+(59,1032, 113, 2,  5999.00),
+(60,1033, 110, 1, 18999.00),
+(61,1033, 120, 1, 19999.00),
+(62,1034, 115, 1, 45000.00),
+(63,1035, 119, 1, 28999.00),
+(64,1036, 109, 1, 55000.00),
+(65,1037, 101, 1, 79999.00),
+(66,1038, 104, 2,  6999.00),
+(67,1039, 117, 1,  5499.00),
+(68,1040, 102, 1, 54999.00),
+(69,1045, 101, 1, 79999.00),
+(70,1048, 104, 1,  6999.00);
+
+-- Returns (12 records)
+INSERT INTO returns VALUES
+(1, 1001, 103, '2024-01-15', 'Defective product'),
+(2, 1003, 110, '2024-01-22', 'Wrong item delivered'),
+(3, 1007, 104, '2024-02-02', 'Size mismatch'),
+(4, 1009, 103, '2024-02-10', 'Defective product'),
+(5, 1010, 120, '2024-02-15', 'Not as described'),
+(6, 1013, 119, '2024-02-25', 'Defective product'),
+(7, 1017, 120, '2024-03-10', 'Not as described'),
+(8, 1020, 103, '2024-03-18', 'Defective product'),
+(9, 1026, 116, '2024-04-15', 'Wrong item delivered'),
+(10,1028, 103, '2024-04-22', 'Defective product'),
+(11,1032, 107, '2024-05-02', 'Defective product'),
+(12,1034, 115, '2024-05-15', 'Not as described');
+
+
+-- ============================================================
+--  SECTION 4: ANALYSIS QUERIES
+-- ============================================================
+
+-- Query 1: Total revenue by product category
+-- Identifies which categories drive the most revenue
+SELECT
+    p.category,
+    COUNT(oi.item_id)             AS total_items_sold,
+    SUM(oi.quantity * oi.unit_price) AS total_revenue
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'Delivered'
+GROUP BY p.category
+ORDER BY total_revenue DESC;
+
+
+-- Query 2: Top 10 best-selling products by quantity
+-- Helps with inventory planning and marketing focus
+SELECT
+    p.product_id,
+    p.product_name,
+    p.category,
+    SUM(oi.quantity)                 AS total_units_sold,
+    SUM(oi.quantity * oi.unit_price) AS total_revenue
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'Delivered'
+GROUP BY p.product_id, p.product_name, p.category
+ORDER BY total_units_sold DESC
+LIMIT 10;
+
+
+-- Query 3: Monthly revenue trend for 2024
+-- Tracks revenue growth and seasonal patterns
+SELECT
+    TO_CHAR(o.order_date, 'YYYY-MM') AS month,
+    COUNT(DISTINCT o.order_id)        AS total_orders,
+    SUM(oi.quantity * oi.unit_price)  AS monthly_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.status = 'Delivered'
+  AND o.order_date BETWEEN '2024-01-01' AND '2024-12-31'
+GROUP BY TO_CHAR(o.order_date, 'YYYY-MM')
+ORDER BY month;
+
+
+-- Query 4: Repeat customers vs one-time buyers
+-- Measures customer loyalty and retention
+SELECT
+    CASE
+        WHEN order_count = 1 THEN 'One-Time Buyer'
+        WHEN order_count BETWEEN 2 AND 3 THEN 'Repeat Buyer'
+        ELSE 'Loyal Customer'
+    END AS customer_segment,
+    COUNT(*) AS total_customers
+FROM (
+    SELECT customer_id, COUNT(order_id) AS order_count
+    FROM orders
+    WHERE status != 'Cancelled'
+    GROUP BY customer_id
+) order_summary
+GROUP BY customer_segment
+ORDER BY total_customers DESC;
+
+
+-- Query 5: Average order value by city
+-- Helps target high-spending cities for promotions
+SELECT
+    o.city,
+    COUNT(DISTINCT o.order_id)                             AS total_orders,
+    ROUND(SUM(oi.quantity * oi.unit_price) /
+          COUNT(DISTINCT o.order_id), 2)                   AS avg_order_value,
+    SUM(oi.quantity * oi.unit_price)                       AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.status = 'Delivered'
+GROUP BY o.city
+ORDER BY avg_order_value DESC;
+
+
+-- Query 6: Most returned products
+-- Identifies quality or listing issues requiring attention
+SELECT
+    p.product_name,
+    p.category,
+    COUNT(r.return_id) AS total_returns,
+    SUM(oi.quantity * oi.unit_price) AS revenue_lost
+FROM returns r
+JOIN products p ON r.product_id = p.product_id
+JOIN order_items oi ON r.order_id = oi.order_id
+    AND r.product_id = oi.product_id
+GROUP BY p.product_name, p.category
+ORDER BY total_returns DESC;
+
+
+-- Query 7: Customers who signed up but never placed an order
+-- Targets users for re-engagement or activation campaigns
+SELECT
+    c.customer_id,
+    c.name,
+    c.city,
+    c.signup_date
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL
+ORDER BY c.signup_date;
+
+
+-- Query 8: Revenue contribution percentage by category
+-- Shows each category's share of total platform revenue
+SELECT
+    category,
+    total_revenue,
+    ROUND(total_revenue * 100.0 /
+        (SELECT SUM(oi.quantity * oi.unit_price)
+         FROM order_items oi
+         JOIN orders o ON oi.order_id = o.order_id
+         WHERE o.status = 'Delivered'), 2) AS revenue_pct
+FROM (
+    SELECT
+        p.category,
+        SUM(oi.quantity * oi.unit_price) AS total_revenue
+    FROM products p
+    JOIN order_items oi ON p.product_id = oi.product_id
+    JOIN orders o ON oi.order_id = o.order_id
+    WHERE o.status = 'Delivered'
+    GROUP BY p.category
+) category_revenue
+ORDER BY revenue_pct DESC;
+
+
+-- Query 9: Orders by day of week (peak sales days)
+-- Helps plan marketing campaigns and flash sales
+SELECT
+    TO_CHAR(order_date, 'Day') AS day_of_week,
+    EXTRACT(DOW FROM order_date) AS day_number,
+    COUNT(order_id)             AS total_orders
+FROM orders
+WHERE status = 'Delivered'
+GROUP BY TO_CHAR(order_date, 'Day'), EXTRACT(DOW FROM order_date)
+ORDER BY day_number;
+
+
+-- Query 10: Top 10% high-value customers by total spend
+-- Identifies VIP customers for loyalty programs
+SELECT
+    c.customer_id,
+    c.name,
+    c.city,
+    SUM(oi.quantity * oi.unit_price) AS total_spend
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.status = 'Delivered'
+GROUP BY c.customer_id, c.name, c.city
+HAVING SUM(oi.quantity * oi.unit_price) >= (
+    SELECT PERCENTILE_CONT(0.90) WITHIN GROUP (
+        ORDER BY customer_total
+    )
+    FROM (
+        SELECT c2.customer_id,
+               SUM(oi2.quantity * oi2.unit_price) AS customer_total
+        FROM customers c2
+        JOIN orders o2 ON c2.customer_id = o2.customer_id
+        JOIN order_items oi2 ON o2.order_id = oi2.order_id
+        WHERE o2.status = 'Delivered'
+        GROUP BY c2.customer_id
+    ) totals
+)
+ORDER BY total_spend DESC;
+
+
+-- Query 11: Month-over-month revenue growth
+-- Tracks platform growth rate each month
+SELECT
+    month,
+    monthly_revenue,
+    LAG(monthly_revenue) OVER (ORDER BY month) AS prev_month_revenue,
+    ROUND(
+        (monthly_revenue - LAG(monthly_revenue) OVER (ORDER BY month)) * 100.0 /
+        NULLIF(LAG(monthly_revenue) OVER (ORDER BY month), 0), 2
+    ) AS mom_growth_pct
+FROM (
+    SELECT
+        TO_CHAR(o.order_date, 'YYYY-MM')        AS month,
+        SUM(oi.quantity * oi.unit_price)         AS monthly_revenue
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    WHERE o.status = 'Delivered'
+    GROUP BY TO_CHAR(o.order_date, 'YYYY-MM')
+) monthly
+ORDER BY month;
+
+
+-- Query 12: Products with high return rate (above 20%)
+-- Flags products that need quality review or better descriptions
+SELECT
+    p.product_name,
+    p.category,
+    COUNT(DISTINCT oi.order_id)  AS total_orders,
+    COUNT(DISTINCT r.return_id)  AS total_returns,
+    ROUND(COUNT(DISTINCT r.return_id) * 100.0 /
+          COUNT(DISTINCT oi.order_id), 2) AS return_rate_pct
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+LEFT JOIN returns r ON p.product_id = r.product_id
+    AND oi.order_id = r.order_id
+GROUP BY p.product_name, p.category
+HAVING ROUND(COUNT(DISTINCT r.return_id) * 100.0 /
+             COUNT(DISTINCT oi.order_id), 2) > 20
+ORDER BY return_rate_pct DESC;
